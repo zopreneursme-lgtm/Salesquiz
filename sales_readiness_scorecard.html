@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Sales Readiness Scorecard — SatyaVachan</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --ink: #0d1117;
+    --muted: #5b6472;
+    --line: #e3e7ef;
+    --brand-blue: #0375BC;
+    --brand-blue-dark: #025a91;
+    --brand-blue-soft: #e6f2fb;
+    --brand-orange: #FC6701;
+    --brand-orange-dark: #d95400;
+    --brand-orange-soft: #fff1e6;
+    --accent: var(--brand-blue);
+    --accent-soft: var(--brand-blue-soft);
+    --accent-ink: #ffffff;
+    --success: #0f766e;
+    --danger: #b91c1c;
+    --shadow: 0 12px 36px rgba(3, 117, 188, 0.10);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(3,117,188,0.07), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(252,103,1,0.06), transparent 40%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px;
+    line-height: 1.5;
+  }
+  .container { width: 100%; max-width: 680px; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 36px 32px;
+    border: 1px solid var(--line);
+  }
+
+  .brand { text-align: center; margin-bottom: 22px; }
+  .brand-logo {
+    display: block;
+    margin: 0 auto 14px;
+    max-width: 180px;
+    width: 100%;
+    height: auto;
+  }
+  .brand .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 11px;
+    color: var(--brand-blue);
+    font-weight: 700;
+  }
+  .brand h1 {
+    margin: 6px 0 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .progress-wrap { margin: 4px 0 24px; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .progress-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--brand-blue), var(--brand-orange));
+    border-radius: 999px;
+    transition: width 0.4s ease;
+  }
+
+  .step { display: none; animation: fadeIn 0.35s ease; }
+  .step.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .question {
+    font-size: 22px; font-weight: 800;
+    margin: 0 0 22px;
+    color: var(--ink);
+    line-height: 1.32;
+  }
+  .question .num {
+    color: var(--brand-orange);
+    font-weight: 800;
+    margin-right: 6px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    text-align: left;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option:hover {
+    border-color: var(--brand-blue);
+    background: var(--brand-blue-soft);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(3,117,188,0.08);
+  }
+  .option .dot {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+    transition: all 0.18s ease;
+  }
+  .option:hover .dot {
+    border-color: var(--brand-blue);
+    background: var(--brand-blue);
+    color: #fff;
+  }
+  .option.selected {
+    border-color: var(--brand-blue);
+    background: var(--brand-blue-soft);
+  }
+
+  .intro h2 { margin: 0 0 10px; font-size: 28px; font-weight: 800; line-height: 1.2; }
+  .intro p  { margin: 0 0 22px; color: var(--muted); font-size: 15.5px; }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+  .pill {
+    background: var(--brand-blue-soft);
+    color: var(--brand-blue-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--brand-blue);
+    color: var(--accent-ink);
+    border: none;
+    border-radius: 10px;
+    padding: 15px 22px;
+    font-size: 15.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(3,117,188,0.22);
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); box-shadow: 0 6px 16px rgba(3,117,188,0.28); }
+  .btn-orange {
+    background: var(--brand-orange);
+    box-shadow: 0 4px 12px rgba(252,103,1,0.25);
+  }
+  .btn-orange:hover { box-shadow: 0 6px 16px rgba(252,103,1,0.32); }
+  .btn-whatsapp { background: #25D366; box-shadow: 0 4px 12px rgba(37,211,102,0.25); }
+  .btn-whatsapp:hover { box-shadow: 0 6px 16px rgba(37,211,102,0.32); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--brand-blue);
+    border: 1.5px solid var(--brand-blue);
+    box-shadow: none;
+  }
+  .btn-ghost:hover { background: var(--brand-blue-soft); box-shadow: none; }
+  .btn-block { width: 100%; }
+  .btn:disabled, .btn[aria-disabled="true"] {
+    background: #cbd2dd; color: #fff;
+    cursor: not-allowed; transform: none; filter: none;
+    box-shadow: none;
+  }
+
+  .form-intro { text-align: center; margin-bottom: 22px; }
+  .form-intro h2 { margin: 0 0 8px; font-size: 24px; font-weight: 800; }
+  .form-intro p  { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .field label .req { color: var(--brand-orange); margin-left: 2px; }
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-family: inherit;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .field input::placeholder { color: #9aa1ac; }
+  .field input:focus {
+    outline: none;
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px rgba(3, 117, 188, 0.15);
+  }
+  .field.error input { border-color: var(--danger); background: #fef2f2; }
+  .field .err-text {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 2px;
+    display: none;
+  }
+  .field.error .err-text { display: block; }
+
+  .privacy-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .submit-state {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+    min-height: 18px;
+    font-weight: 500;
+  }
+  .submit-state.error { color: var(--danger); }
+  .submit-state.success { color: var(--success); }
+
+  /* Results */
+  .score-display {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .score-number {
+    font-size: 54px;
+    font-weight: 900;
+    color: var(--brand-blue);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .score-of { font-size: 18px; color: var(--muted); font-weight: 600; }
+  .results-badge {
+    display: inline-block;
+    background: var(--brand-orange);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    padding: 7px 16px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .results h2 { font-size: 28px; margin: 0 0 12px; line-height: 1.22; font-weight: 800; }
+  .results .summary { color: var(--muted); font-size: 15.5px; margin: 0 0 22px; }
+  .results .highlights {
+    background: #f9fafc;
+    border-left: 4px solid var(--brand-orange);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .results .highlights h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--brand-orange-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+  }
+  .results .highlights ul {
+    margin: 0; padding-left: 18px;
+    color: var(--ink); font-size: 14.5px;
+  }
+  .results .highlights li { margin-bottom: 6px; }
+
+  .challenge-callout {
+    background: var(--brand-blue);
+    color: #fff;
+    padding: 22px 22px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+  }
+  .challenge-callout .label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    opacity: 0.85;
+    margin-bottom: 8px;
+  }
+  .challenge-callout h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .challenge-callout p {
+    margin: 0;
+    font-size: 14.5px;
+    opacity: 0.95;
+    line-height: 1.5;
+  }
+  .challenge-stats {
+    display: flex;
+    gap: 18px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.2);
+  }
+  .challenge-stats .stat .n {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .challenge-stats .stat .l {
+    font-size: 11px;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .cta-row { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 18px;
+  }
+
+  @media (max-width: 520px) {
+    .card { padding: 26px 20px; }
+    .brand-logo { max-width: 140px; }
+    .brand h1 { font-size: 20px; }
+    .intro h2 { font-size: 24px; }
+    .question { font-size: 18.5px; }
+    .results h2 { font-size: 22px; }
+    .score-number { font-size: 46px; }
+    .field-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+
+      <div class="brand">
+        <img class="brand-logo" src="satyavachan-logo.png" alt="SatyaVachan" />
+        <div class="eyebrow">SatyaVachan · Sell nothing but the truth</div>
+        <h1>The Sales Readiness Scorecard</h1>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" style="display:none;">
+        <div class="progress-meta">
+          <span id="progressLabel">Question 1 of 10</span>
+          <span id="progressPct">10%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Intro -->
+      <div class="step active" id="step-intro">
+        <div class="intro">
+          <h2>How much sales work are you really doing?</h2>
+          <p>10 honest questions about what you've actually done — not what you've been planning to do. No fluff. No strategy talk. Just the truth about your sales execution.</p>
+          <div class="pill-row">
+            <span class="pill">10 questions</span>
+            <span class="pill">~90 seconds</span>
+            <span class="pill">Honest scorecard</span>
+          </div>
+          <button class="btn btn-block" onclick="startQuiz()">Start the scorecard →</button>
+        </div>
+      </div>
+
+      <!-- Questions: populated by JS into containers below -->
+      <div class="step" id="step-q1"></div>
+      <div class="step" id="step-q2"></div>
+      <div class="step" id="step-q3"></div>
+      <div class="step" id="step-q4"></div>
+      <div class="step" id="step-q5"></div>
+      <div class="step" id="step-q6"></div>
+      <div class="step" id="step-q7"></div>
+      <div class="step" id="step-q8"></div>
+      <div class="step" id="step-q9"></div>
+      <div class="step" id="step-q10"></div>
+
+      <!-- Contact capture -->
+      <div class="step" id="step-form">
+        <div class="form-intro">
+          <h2>Almost there — where should we send your scorecard?</h2>
+          <p>Quick details, and your personalized sales execution report is yours.</p>
+        </div>
+
+        <form id="contactForm" novalidate onsubmit="return submitContact(event)">
+          <div class="field-grid">
+            <div class="field" id="field-fname">
+              <label for="fname">First name<span class="req">*</span></label>
+              <input type="text" id="fname" name="fname" placeholder="Jane" autocomplete="given-name" />
+              <div class="err-text">Please enter your first name.</div>
+            </div>
+            <div class="field" id="field-lname">
+              <label for="lname">Last name<span class="req">*</span></label>
+              <input type="text" id="lname" name="lname" placeholder="Doe" autocomplete="family-name" />
+              <div class="err-text">Please enter your last name.</div>
+            </div>
+            <div class="field full" id="field-email">
+              <label for="email">Email<span class="req">*</span></label>
+              <input type="email" id="email" name="email" placeholder="jane@company.com" autocomplete="email" />
+              <div class="err-text">Please enter a valid email address.</div>
+            </div>
+            <div class="field full" id="field-mobile">
+              <label for="mobile">Mobile<span class="req">*</span></label>
+              <input type="tel" id="mobile" name="mobile" placeholder="+971 55 123 4567" autocomplete="tel" />
+              <div class="err-text">Please enter a valid mobile number.</div>
+            </div>
+          </div>
+
+          <button class="btn btn-orange btn-block" id="submitBtn" type="submit">Show me my scorecard →</button>
+
+          <div class="submit-state" id="submitState"></div>
+          <div class="privacy-note">Your details stay confidential. We'll only use them to tailor your follow-up.</div>
+        </form>
+      </div>
+
+      <!-- Results -->
+      <div class="step" id="step-results">
+        <div class="results">
+          <div class="score-display">
+            <div class="score-number"><span id="scoreNum">0</span><span class="score-of"> / 40</span></div>
+          </div>
+          <div style="text-align:center;">
+            <div class="results-badge" id="tierBadge">Your tier</div>
+          </div>
+          <h2 id="resultsHeadline"></h2>
+          <p class="summary" id="resultsSummary"></p>
+
+          <div class="highlights" id="highlightsBox">
+            <h3>The honest truth from your answers</h3>
+            <ul id="resultsBullets"></ul>
+          </div>
+
+          <div class="challenge-callout">
+            <div class="label">The next step</div>
+            <h3>The SatyaVachan Sales Execution Challenge</h3>
+            <p>A 12-month accountability program built around 24 sales activities. You stop talking about working on your sales — and someone actually holds you to it.</p>
+            <div class="challenge-stats">
+              <div class="stat"><div class="n">12</div><div class="l">Months</div></div>
+              <div class="stat"><div class="n">24</div><div class="l">Activities</div></div>
+              <div class="stat"><div class="n">1:1</div><div class="l">Accountability</div></div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <a class="btn btn-whatsapp btn-block" id="whatsappCta" href="https://wa.me/971555532346?text=I%27m%20serious%20about%20joining%20SatyaVachan%2012-month%20challenge.%20Let%27s%20talk." target="_blank" rel="noopener">
+              💬 I'm serious — let's talk on WhatsApp
+            </a>
+            <button class="btn btn-ghost btn-block" onclick="restart()">Retake the scorecard</button>
+          </div>
+        </div>
+        <div class="footer-note">© SatyaVachan · Hosted by Satyen Babla</div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // ---- Google Form mapping ----
+  const GOOGLE_FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLSdyyjEuN7Zu2kEWgDNsC2x_eVdRjIRDcEjhTvuiIQr4XA0TGA/formResponse";
+  const FIELD_IDS = {
+    fname:  "entry.1172906088",
+    lname:  "entry.1204011298",
+    email:  "entry.1318850231",
+    mobile: "entry.238254655"
+  };
+
+  // ---- Question bank ----
+  // Each option has: label, points (1–4), and an optional "burn" reflection
+  // surfaced on the results page if the user picked a low-scoring answer (1 or 2 pts).
+  const QUESTIONS = [
+    {
+      num: '01',
+      text: 'In a typical week, how many hours do you actually spend on sales activities — calls, demos, follow-ups, outreach — not admin, not "meetings about meetings"?',
+      options: [
+        { label: '20+ hours — selling is my #1 priority every week',     points: 4 },
+        { label: '10–20 hours — solid block of time, most weeks',         points: 3 },
+        { label: '5–10 hours — whenever it fits in',                       points: 2, burn: "You're carving sales into spare moments — not blocking it on the calendar." },
+        { label: "Under 5 hours — honestly? Sales gets pushed to end of the day", points: 1, burn: "Sales is getting less than 5 hours a week. That's a hobby, not a function." }
+      ]
+    },
+    {
+      num: '02',
+      text: 'How many new prospects did you personally reach out to last week?',
+      options: [
+        { label: '50+ — outbound is part of my weekly rhythm', points: 4 },
+        { label: '20–50 — I prospect when I have time',         points: 3 },
+        { label: "Under 20 — only when I'm worried about pipeline", points: 2, burn: "You only prospect when the pipeline scares you. By then it's already late." },
+        { label: 'Zero — I rely on inbound or referrals',       points: 1, burn: "You reached out to zero new prospects last week. Pipeline dies in silence." }
+      ]
+    },
+    {
+      num: '03',
+      text: 'A hot prospect goes quiet after a great first call. What actually happens?',
+      options: [
+        { label: "They get a structured 5–7 touch follow-up sequence I've already mapped out", points: 4 },
+        { label: 'I follow up 2–3 times, then move on',                    points: 3 },
+        { label: 'I send one nudge and hope they reply',                    points: 2, burn: "One nudge and hope isn't a follow-up strategy. Most deals close on touch 5+." },
+        { label: 'Honestly… I usually forget to follow up',                 points: 1, burn: "Hot prospects are going cold because you're forgetting them. That's lost revenue." }
+      ]
+    },
+    {
+      num: '04',
+      text: 'Where does your sales pipeline live right now?',
+      options: [
+        { label: 'In a CRM I update after every interaction',  points: 4 },
+        { label: 'In a spreadsheet I try to keep current',     points: 3 },
+        { label: 'Mostly in my head and email threads',         points: 2, burn: "Your pipeline is in your head. Which means deals slip out of it without you noticing." },
+        { label: '"Pipeline?" I just remember who owes me a reply', points: 1, burn: "There is no pipeline. There are just scattered conversations you might remember." }
+      ]
+    },
+    {
+      num: '05',
+      text: 'Do you have a written monthly revenue target, broken down into weekly activity goals?',
+      options: [
+        { label: 'Yes — written down, reviewed every week',                points: 4 },
+        { label: 'I have an annual target but no weekly breakdown',         points: 3 },
+        { label: 'I have a vague number in mind',                            points: 2, burn: "A vague number in your head is a wish. It won't show up on a Friday report." },
+        { label: 'No. I just hope for a good month',                         points: 1, burn: "Hope is not a sales target. You're flying blind every month." }
+      ]
+    },
+    {
+      num: '06',
+      text: 'In the last 90 days, how much time have you invested in actually improving your sales skills — books, courses, training, role-play?',
+      options: [
+        { label: '5+ hours — sharpening the saw is non-negotiable',   points: 4 },
+        { label: '1–5 hours — read a book or watched some content',    points: 3 },
+        { label: 'Less than an hour',                                    points: 2, burn: "Less than an hour on your craft in 90 days. Your competition is sharpening daily." },
+        { label: "Zero. I've been meaning to.",                          points: 1, burn: "Zero hours on sales skills in 90 days — while you expect different results." }
+      ]
+    },
+    {
+      num: '07',
+      text: 'Do you have a written sales playbook your team (or future-you) could follow?',
+      options: [
+        { label: 'Yes — discovery script, objection handling, follow-up cadence, all documented', points: 4 },
+        { label: 'Parts of it are written down',         points: 3 },
+        { label: "It's all in my head",                   points: 2, burn: "If it's only in your head, you can't scale it, hand it off, or improve it." },
+        { label: 'No playbook. Every deal is freestyle.', points: 1, burn: "Every deal is a freestyle. Which means every deal is a coin flip." }
+      ]
+    },
+    {
+      num: '08',
+      text: 'When was the last time you reviewed a lost deal to understand exactly why you lost it?',
+      options: [
+        { label: 'Within the last week',                  points: 4 },
+        { label: 'Within the last month',                  points: 3 },
+        { label: 'Sometime this year, I think',            points: 2, burn: "You're not reviewing losses — so you're losing the same deals the same way." },
+        { label: "I don't review losses. I just move on.", points: 1, burn: "You don't review losses. You don't learn from them. They will repeat." }
+      ]
+    },
+    {
+      num: '09',
+      text: 'Who checks whether you actually did your sales work this week?',
+      options: [
+        { label: 'A coach or mentor I report to every week', points: 4 },
+        { label: 'My team or boss reviews my activity',       points: 3 },
+        { label: 'I check myself — when I remember',           points: 2, burn: "Self-accountability without a system is just intentions. Intentions don't compound." },
+        { label: "Nobody. I'm 100% on my own.",                points: 1, burn: "Nobody is checking your work. That's why you've drifted for months without noticing." }
+      ]
+    },
+    {
+      num: '10',
+      text: 'How long have you been telling yourself you\'ll "really focus on sales" — and then not done it?',
+      options: [
+        { label: "I'm focused on it now and consistently executing", points: 4 },
+        { label: 'Months — I start strong then drift',                 points: 3 },
+        { label: 'Over a year — I keep saying "next quarter"',         points: 2, burn: "Over a year of \"next quarter.\" That is the cost of going without accountability." },
+        { label: "Years. I know what to do. I just don't do it.",       points: 1, burn: "Years of knowing and not doing. The gap isn't knowledge. It's accountability." }
+      ]
+    }
+  ];
+
+  // ---- Tier definitions ----
+  const TIERS = [
+    {
+      min: 35, max: 40,
+      name: 'The Executor',
+      headline: "You're already doing the work.",
+      summary: "You're in the rare top tier — you actually execute. But here's the question: how much faster would you compound results with a structured 12-month accountability system around you?"
+    },
+    {
+      min: 25, max: 34,
+      name: 'The Inconsistent One',
+      headline: "You know what to do. You just don't do it every week.",
+      summary: "Some weeks you're sharp. Other weeks you drift. That inconsistency is exactly where your revenue is leaking — and it's the gap nobody fixes alone."
+    },
+    {
+      min: 15, max: 24,
+      name: 'The Talker',
+      headline: "You've been talking about sales more than doing sales.",
+      summary: "You don't need more strategy. You don't need another course. You need someone to hold you to the work you already know you should be doing. Sound familiar?"
+    },
+    {
+      min: 0, max: 14,
+      name: 'The Avoider',
+      headline: "Brutal truth: you're not actually selling. You're hoping.",
+      summary: "Hope is not a sales strategy. The good news — this is the easiest gap to close once someone holds your feet to the fire. Right now, no one is."
+    }
+  ];
+
+  // ---- State ----
+  const TOTAL_QUESTIONS = QUESTIONS.length;
+  let currentStep = 'intro';
+  const answers = new Array(TOTAL_QUESTIONS).fill(null); // each entry: {optionIndex, points}
+
+  // ---- Render questions into their step containers ----
+  function renderQuestions() {
+    QUESTIONS.forEach((q, qi) => {
+      const container = document.getElementById('step-q' + (qi + 1));
+      const optsHtml = q.options.map((opt, oi) => {
+        const letter = String.fromCharCode(65 + oi); // A, B, C, D
+        // Escape any single quotes in label
+        const safeLabel = opt.label.replace(/'/g, "&#39;");
+        return `<button class="option" type="button" onclick="answer(${qi}, ${oi})"><span class="dot">${letter}</span>${safeLabel}</button>`;
+      }).join('');
+      container.innerHTML = `
+        <div class="question"><span class="num">${q.num}.</span>${q.text}</div>
+        <div class="options">${optsHtml}</div>
+      `;
+    });
+  }
+
+  // ---- Navigation ----
+  function go(stepKey) {
+    document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+    document.getElementById('step-' + stepKey).classList.add('active');
+    currentStep = stepKey;
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startQuiz() { go('q1'); }
+
+  function answer(qIndex, optionIndex) {
+    const points = QUESTIONS[qIndex].options[optionIndex].points;
+    answers[qIndex] = { optionIndex, points };
+
+    const stepEl = document.getElementById('step-q' + (qIndex + 1));
+    const buttons = stepEl.querySelectorAll('.option');
+    buttons.forEach(b => b.classList.remove('selected'));
+    if (event && event.currentTarget) event.currentTarget.classList.add('selected');
+
+    setTimeout(() => {
+      if (qIndex < TOTAL_QUESTIONS - 1) go('q' + (qIndex + 2));
+      else go('form');
+    }, 220);
+  }
+
+  function restart() {
+    for (let i = 0; i < answers.length; i++) answers[i] = null;
+    document.querySelectorAll('.option.selected').forEach(b => b.classList.remove('selected'));
+    document.getElementById('contactForm').reset();
+    document.querySelectorAll('.field.error').forEach(f => f.classList.remove('error'));
+    setSubmitState('', '');
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = false;
+    btn.textContent = 'Show me my scorecard →';
+    go('intro');
+  }
+
+  function updateProgress() {
+    const wrap = document.getElementById('progressWrap');
+    const fill = document.getElementById('progressFill');
+    const label = document.getElementById('progressLabel');
+    const pct = document.getElementById('progressPct');
+
+    if (currentStep.startsWith('q')) {
+      wrap.style.display = 'block';
+      const n = parseInt(currentStep.substring(1), 10);
+      const percent = Math.round((n / TOTAL_QUESTIONS) * 100);
+      fill.style.width = percent + '%';
+      label.textContent = 'Question ' + n + ' of ' + TOTAL_QUESTIONS;
+      pct.textContent = percent + '%';
+    } else if (currentStep === 'form') {
+      wrap.style.display = 'block';
+      fill.style.width = '100%';
+      label.textContent = 'Almost there';
+      pct.textContent = '100%';
+    } else {
+      wrap.style.display = 'none';
+    }
+  }
+
+  // ---- Validation ----
+  function validateField(id, value) {
+    if (!value || !value.trim()) return false;
+    if (id === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+    if (id === 'mobile') {
+      const digits = value.replace(/\D/g, '');
+      return digits.length >= 7;
+    }
+    return value.trim().length > 0;
+  }
+  function markFieldError(id, isError) {
+    const wrap = document.getElementById('field-' + id);
+    if (!wrap) return;
+    wrap.classList.toggle('error', !!isError);
+  }
+  function setSubmitState(msg, type) {
+    const el = document.getElementById('submitState');
+    el.textContent = msg || '';
+    el.className = 'submit-state' + (type ? ' ' + type : '');
+  }
+
+  // ---- Submission ----
+  function submitContact(ev) {
+    ev.preventDefault();
+
+    const values = {
+      fname:  document.getElementById('fname').value,
+      lname:  document.getElementById('lname').value,
+      email:  document.getElementById('email').value,
+      mobile: document.getElementById('mobile').value
+    };
+
+    let firstInvalid = null;
+    let allValid = true;
+    for (const key of ['fname', 'lname', 'email', 'mobile']) {
+      const ok = validateField(key, values[key]);
+      markFieldError(key, !ok);
+      if (!ok) {
+        allValid = false;
+        if (!firstInvalid) firstInvalid = key;
+      }
+    }
+    if (!allValid) {
+      setSubmitState('Please fill in all required fields correctly.', 'error');
+      if (firstInvalid) document.getElementById(firstInvalid).focus();
+      return false;
+    }
+
+    const fd = new FormData();
+    fd.append(FIELD_IDS.fname,  values.fname.trim());
+    fd.append(FIELD_IDS.lname,  values.lname.trim());
+    fd.append(FIELD_IDS.email,  values.email.trim());
+    fd.append(FIELD_IDS.mobile, values.mobile.trim());
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    setSubmitState('Saving your details…', '');
+
+    fetch(GOOGLE_FORM_ACTION, {
+      method: 'POST',
+      mode: 'no-cors',
+      body: fd
+    })
+    .then(() => {
+      setSubmitState('Done! Loading your scorecard…', 'success');
+      computeResults();
+      setTimeout(() => go('results'), 500);
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btn.textContent = 'Show me my scorecard →';
+      setSubmitState('Something went wrong. Please check your connection and try again.', 'error');
+    });
+
+    return false;
+  }
+
+  ['fname', 'lname', 'email', 'mobile'].forEach(id => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => markFieldError(id, false));
+    });
+  });
+
+  // ---- Scoring ----
+  function computeResults() {
+    // Total score
+    let total = 0;
+    answers.forEach(a => { if (a) total += a.points; });
+
+    // Tier
+    const tier = TIERS.find(t => total >= t.min && total <= t.max) || TIERS[TIERS.length - 1];
+
+    // Collect "burn" reflections from low-scoring answers (points 1 or 2)
+    // Sort by severity (1-pt answers first), then by question order
+    const burns = [];
+    answers.forEach((a, i) => {
+      if (!a) return;
+      const opt = QUESTIONS[i].options[a.optionIndex];
+      if (opt.burn) burns.push({ severity: a.points, burn: opt.burn });
+    });
+    burns.sort((x, y) => x.severity - y.severity); // 1s first, then 2s
+    const topBurns = burns.slice(0, 3);
+
+    // Render
+    document.getElementById('scoreNum').textContent = total;
+    document.getElementById('tierBadge').textContent = tier.name;
+    document.getElementById('resultsHeadline').textContent = tier.headline;
+    document.getElementById('resultsSummary').textContent = tier.summary;
+
+    const ul = document.getElementById('resultsBullets');
+    const box = document.getElementById('highlightsBox');
+    ul.innerHTML = '';
+    if (topBurns.length === 0) {
+      // Top scorer — no burns to surface
+      box.style.display = 'none';
+    } else {
+      box.style.display = '';
+      topBurns.forEach(b => {
+        const li = document.createElement('li');
+        li.textContent = b.burn;
+        ul.appendChild(li);
+      });
+    }
+  }
+
+  // ---- Init ----
+  renderQuestions();
+</script>
+</body>
+</html>
